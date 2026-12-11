@@ -1568,7 +1568,7 @@ window.hqCup=function(){const g=gameState,m=g.mothers.find(x=>x.id===(Q('#cup-se
 window.hqPrestige=function(){const lp=Math.floor(gameState.level/2)+Math.floor(gameState.cash/2e6);
   showModal('Sell the brand?','This resets cash, level, land, grows, vault and dispensaries. You gain <b>'+lp+' Legacy</b> points.<br><button class="btn btn-rose" onclick="doPrestige()">Yes, sell and start over</button>')};
 window.doPrestige=function(){const g=gameState,lp=Math.floor(g.level/2)+Math.floor(g.cash/2e6),f=JSON.parse(INIT);
-  ['tech','staff','acq','golds','missions','mk','daily','rivals','k420','cupNext','set','stats','badges','news','auto','tutDone','tutI','legal','ops','pass','legend','lang','disc','coll','rel','brand','dispx','mkt','mapkey','mc','msn','unl','ts','cbd','x26','x40','arena','strip','rnd','online','net'].forEach(k=>{if(g[k]!==undefined)f[k]=g[k]});
+  ['tech','staff','acq','golds','missions','mk','daily','rivals','k420','cupNext','set','stats','badges','news','auto','tutDone','tutI','legal','ops','pass','legend','lang','disc','coll','rel','brand','dispx','mkt','mapkey','mc','msn','unl','ts','cbd','x26','x40','x44','arena','strip','rnd','online','net'].forEach(k=>{if(g[k]!==undefined)f[k]=g[k]});
   f.strains=g.strains;f.breeders=g.breeders;f.breeders.forEach(b=>b.contractActive=false);
   f.legacy=(g.legacy||0)+lp;f.cash=50000+f.legacy*5000;f.ev={next:Date.now()+120000,log:[]};f.savedAt=Date.now();
   gameState=f;ensure();gameState.b2bOrders=[newOrder(),newOrder()];closeModal();chk();renderAll();saveGameSave();
@@ -1808,7 +1808,7 @@ const chain=s=>{const a=[s.name];let c=s,k=0;while(c.parent&&k++<8){const p=c.pa
 const SC={std:['Standard start','$50K and the Humboldt estate'],mid:['Midwest bootstrap','$5K and a prairie estate (15% tax)'],disp:['Inherited dispensary','$20K, a struggling dispensary, no grow house'],cash:['Seed money','$250K but no mother cuts']};
 window.scenario=function(k){showModal('Start new scenario?','This resets your empire. Research, staff, trophies and Legacy are kept.<br><button class="btn btn-rose" onclick="doScenario(\''+k+'\')">Start: '+SC[k][0]+'</button>')};
 window.doScenario=function(k){const g=gameState,f=JSON.parse(window.INIT_STATE);
-  ['tech','staff','acq','golds','missions','mk','daily','rivals','k420','cupNext','set','stats','badges','news','auto','tutDone','tutI','legal','legacy','ops','pass','legend','lang','disc','coll','rel','brand','dispx','mkt','mapkey','mc','msn','unl','ts','cbd','x26','x40','arena','rnd','online','net'].forEach(x=>{if(g[x]!==undefined)f[x]=g[x]});
+  ['tech','staff','acq','golds','missions','mk','daily','rivals','k420','cupNext','set','stats','badges','news','auto','tutDone','tutI','legal','legacy','ops','pass','legend','lang','disc','coll','rel','brand','dispx','mkt','mapkey','mc','msn','unl','ts','cbd','x26','x40','x44','arena','rnd','online','net'].forEach(x=>{if(g[x]!==undefined)f[x]=g[x]});
   f.strains=g.strains;f.breeders=g.breeders;f.breeders.forEach(b=>b.contractActive=false);f.cash=50000+(f.legacy||0)*5000;f.ev={next:Date.now()+120000,log:[]};f.savedAt=Date.now();
   if(k==='mid'){f.cash=5000;Object.assign(f.ownedProperties[0],{name:'Prairie Estate',lat:39,lng:-98,region:'Midwest Corridor',taxRate:15});f.legal=Object.assign(f.legal||{},{'Midwest Corridor':1})}
   else if(k==='disp'){f.cash=20000;f.canopyGrows=[];f.ownedProperties=[{id:'prop-d',name:'Corner Dispensary',lat:34.05,lng:-118.24,acres:5,region:'West Coast Zone',taxRate:8,hazard:'',facility:'Dispensary',wings:[]}];f.dispensaries[0].markup=60;f.dispensaries[0].budtenderLevel=1}
@@ -4060,6 +4060,118 @@ window.addEventListener('load',()=>setTimeout(()=>{tidy();setInterval(tidy,1200)
 <script>
 /* pass 43: build stamp so you can see which version is loaded */
 window.addEventListener('load',()=>setTimeout(()=>{const f=()=>{const p=document.querySelector('.set-pane[data-k=data]');if(p&&!document.getElementById('build-stamp'))p.insertAdjacentHTML('beforeend','<div class="card-meta" id="build-stamp" style="text-align:center;opacity:.7">Build 2026-12-10 · stage photos in tiles</div>')};f();setInterval(f,2500)},900));
+</script>
+<script>
+/* Cannapy pass 44: grow control. Pull a plant, plant something else, and a per-facility auto-grow queue with its own on/off */
+(function(){
+const G=()=>gameState,E=escapeHTML;
+const X=()=>{const g=G();g.x44=g.x44||{dflt:0,ar:{},q:{},last:{}};return g.x44};
+const isGrow=p=>/Grow|Greenhouse|Farm|Indoor|Outdoor|Vertical|Container|Cultivation/i.test(p.facility||'');
+const eff=pid=>{const x=X();return x.ar[pid]!==undefined?!!x.ar[pid]:!!x.dflt};
+const lab=v=>{const s=String(v);if(s[0]==='m'){const m=G().mothers.find(z=>'m:'+z.id===s);return m?'🧬 '+E(m.name):'🧬 (mother gone)'}return '📦 '+E(s.slice(2))};
+function plantFrom(pid,v){const a=Q('#seeding-strain-select'),f=Q('#seeding-facility');if(!a||!f)return false;const n0=G().canopyGrows.length;a.value=v;if(a.value!==v)return false;f.value=pid;try{executeSeedingOperation()}catch(e){return false}return G().canopyGrows.length>n0}
+function afterHarvest(pid,strain){if(!eff(pid))return;const x=X(),q=x.q[pid]=x.q[pid]||[];let done=false;
+ while(q.length&&!done){const v=q.shift();done=plantFrom(pid,v);if(done)x.last[pid]=v}
+ if(!done){const m=G().mothers.find(z=>z.strain===strain&&(z.hp===undefined?100:z.hp)>0);if(m)plantFrom(pid,'m:'+m.id)}
+ agRender(true);renderAll();saveGameSave()}
+document.addEventListener('click',()=>{window.__clk=Date.now()},true);
+const hc=window.harvestCanopy;window.harvestCanopy=function(i){const x=G().canopyGrows[i],n=G().canopyGrows.length,pid=x&&x.pid,st=x&&x.strain;const r=hc.apply(this,arguments);if(x&&G().canopyGrows.length<n&&Date.now()-(window.__clk||0)>400)setTimeout(()=>afterHarvest(pid,st),30);return r};
+/* pull a plant / plant something else */
+window.canopyPullAsk=function(i){const x=G().canopyGrows[i];if(!x)return;const early=(x.stage==='veg'&&x.vegProgress<10);showModal('Pull this plant?',E(x.strain)+' will be removed and the batch is lost.'+(early?' It is still a seedling, so you get a seed pack back.':'')+'<div style="display:grid;gap:6px;margin-top:10px"><button class="btn" style="background:#7f1d1d;color:#fff" onclick="canopyPull('+i+')">Yes, pull it</button><button class="btn btn-emerald" onclick="closeModal()">Keep growing</button></div>')};
+window.canopyPull=function(i){const g=G(),x=g.canopyGrows[i];if(!x)return;const pid=x.pid,early=(x.stage==='veg'&&x.vegProgress<10);g.canopyGrows.splice(i,1);
+ if(early){const e=g.seedVault.find(v=>v.strain===x.strain);if(e)e.packs++;else g.seedVault.push({strain:x.strain,packs:1})}
+ closeModal();renderAll();saveGameSave();toast('🛑 Plant pulled');setTimeout(()=>agPick(pid,'p'),200)};
+window.agPick=function(pid,mode){const g=G(),opts=g.mothers.filter(m=>(m.hp===undefined?100:m.hp)>0).map(m=>['m:'+m.id,'🧬 '+E(m.name)+' · '+m.thc+'% THC']).concat(g.seedVault.filter(v=>v.packs>0).map(v=>['s:'+v.strain,'📦 '+E(v.strain)+' · '+v.packs+' packs']));
+ showModal(mode==='q'?'Add to the queue':'Plant something now','<div style="display:grid;gap:6px;max-height:60vh;overflow:auto">'+(opts.map(o=>'<button class="btn" onclick="agChoose(\''+pid+'\',\''+mode+'\',\''+o[0].replace(/'/g,"\\'")+'\')">'+o[1]+'</button>').join('')||'No seeds or mothers available.')+'</div>')};
+window.agChoose=function(pid,mode,v){closeModal();if(mode==='q'){const q=X().q[pid]=X().q[pid]||[];if(q.length>=6)return toast('The queue holds 6 plantings');q.push(v);toast('Added to the queue');agRender(true);saveGameSave()}else{if(plantFrom(pid,v)){toast('🌱 Planted');renderAll();saveGameSave()}}};
+/* tile popup gets the new buttons */
+const ro=window.rgOpen;window.rgOpen=function(i){ro(i);const x=G().canopyGrows[i],b=document.querySelector('#modal-body');if(x&&b)b.insertAdjacentHTML('beforeend','<div style="display:grid;gap:6px;margin-top:8px"><button class="btn" onclick="closeModal();agPick(\''+x.pid+'\',\'q\')">🔁 Queue the next strain here</button><button class="btn" onclick="canopyPullAsk('+i+')">🛑 Pull this plant</button></div>')};
+/* auto-grow card under the grow boxes */
+window.agTog=function(pid){const x=X();x.ar[pid]=eff(pid)?0:1;agRender(true);saveGameSave()};
+window.agAll=function(v){const x=X();x.dflt=v;x.ar={};agRender(true);saveGameSave()};
+window.agDel=function(pid,i){X().q[pid].splice(i,1);agRender(true);saveGameSave()};
+window.agClear=function(pid){X().q[pid]=[];agRender(true);saveGameSave()};
+let sig='';
+function agRender(force){const rg=Q('#rg');if(!rg||!rg.parentNode)return;let b=Q('#ag-box');if(!b){rg.insertAdjacentHTML('afterend','<div id="ag-box"></div>');b=Q('#ag-box')}
+ const g=G(),x=X(),P=g.ownedProperties.filter(isGrow);const s=JSON.stringify([x,g.auto&&g.auto.own,P.map(p=>p.id),g.mothers.length]);if(!force&&s===sig)return;sig=s;
+ b.innerHTML='<details class="card" '+(window.__agOpen?'open':'')+'><summary class="card-title" style="cursor:pointer">🤖 Auto-grow control</summary><div class="card-meta">'+(g.auto&&g.auto.own?'Robots flip and harvest for you. Choose here what gets planted next, or turn replanting off for a facility.':'Buy the Robotics Suite in Plus to let robots flip, harvest and replant. The queue below also needs it.')+'</div>'+
+ '<div style="display:flex;gap:6px;margin:6px 0"><button class="btn '+(x.dflt?'btn-emerald':'')+'" style="margin:0" onclick="agAll(1)">Replant: all ON</button><button class="btn '+(!x.dflt?'btn-emerald':'')+'" style="margin:0" onclick="agAll(0)">Replant: all OFF</button></div>'+
+ P.map(p=>{const q=x.q[p.id]||[];return'<div style="border-top:1px solid var(--border-color);padding:8px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>'+E(p.name)+'</b><button class="btn '+(eff(p.id)?'btn-emerald':'')+'" style="margin:0;width:auto" onclick="agTog(\''+p.id+'\')">Replant: '+(eff(p.id)?'ON':'OFF')+'</button></div>'+
+  '<div class="card-meta" style="margin:6px 0 2px">Next up'+(q.length?'':': the same strain from its mother (if you have one)')+'</div>'+q.map((v,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem;padding:2px 0"><span>'+(i+1)+'. '+lab(v)+'</span><button class="btn" style="margin:0;width:auto;padding:2px 10px" onclick="agDel(\''+p.id+'\','+i+')">✕</button></div>').join('')+
+  '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn" style="margin:0" onclick="agPick(\''+p.id+'\',\'q\')">＋ Add to queue</button><button class="btn" style="margin:0" onclick="agPick(\''+p.id+'\',\'p\')">🌱 Plant now</button>'+(q.length?'<button class="btn" style="margin:0;width:auto" onclick="agClear(\''+p.id+'\')">Clear</button>':'')+'</div></div>'}).join('')+'</details>';
+ const d=b.querySelector('details');d.addEventListener('toggle',()=>{window.__agOpen=d.open})}
+function tick(){const g=G(),x=X();if(g.auto&&g.auto.r){x.dflt=1;g.auto.r=0}  /* the old same-strain replant is replaced by the controls above */
+ document.querySelectorAll('#plus-content button').forEach(b=>{if(/^Auto-replant/.test(b.textContent.trim()))b.style.display='none'});agRender(false)}
+window.addEventListener('load',()=>setTimeout(()=>{tick();setInterval(tick,1000)},700));
+})();
+
+</script>
+<script>
+/* Cannapy pass 45: real breeding lines (F1, F2 from siblings, backcross BX), no more 36% THC cap on strong parents, Pheno Vault separate from the Mother Room */
+(function(){
+const G=()=>gameState,E=escapeHTML,R=()=>Math.random(),r1=n=>Math.round(n*10)/10;
+const bump=k=>{const m=(G().mc=G().mc||{});m[k]=(m[k]||0)+1};
+/* extraction counts for missions again (my potency rewrite replaced the counted version) */
+const ex=window.executeAdvancedExtraction;window.executeAdvancedExtraction=function(){const w=()=>G().vault.filter(v=>v.category==='extract').reduce((a,v)=>a+v.weight,0),b=w();ex.apply(this,arguments);if(w()>b)bump('ext')};
+/* lineage helpers */
+const GEN=/ \((F[1-4]|IBL|BX\d+[^)]*)\)$/;
+const core=n=>{let x=String(n),k=0;while(GEN.test(x)&&k++<6)x=x.replace(GEN,'');return x};
+const genOf=n=>{const m=String(n).match(GEN);return m?(m[1].indexOf('BX')===0?m[1].split(' ')[0]:m[1]):'Base'};
+const strOf=n=>G().strains.find(s=>s.name===n);
+const gm=m=>m.gen||genOf(m.strain);
+const lin=m=>{const s=strOf(m.strain);return s&&s.lin?s.lin:[core(m.strain)]};
+const cbdOf=m=>m.cbd!=null?+m.cbd:STR.cbd(strOf(m.strain)||{name:m.strain});
+const COST={F1:50,F2:75,F3:100,F4:150,IBL:250};
+function plan(){const g=G(),A=g.mothers.find(m=>m.id===((Q('#breed-parent-1')||{}).value));if(!A)return{err:'Pick a mother cut first.'};
+ const B=g.mothers.find(m=>m.id===((Q('#breed-parent-2')||{}).value)&&m.id!==A.id),gA=gm(A),gB=B?gm(B):null,cA=core(A.strain),cB=B?core(B.strain):null,same=!!B&&cA===cB;
+ const raw=((Q('#custom-hybrid-name')||{}).value||'').trim().slice(0,40),avg=(a,b)=>(a+b)/2,cap=Math.max(36,A.thc,B?B.thc:0);let o;
+ if(B&&!same){
+  const bxA=gA!=='Base'&&gA!=='IBL'&&lin(A).indexOf(cB)>=0,bxB=gB!=='Base'&&gB!=='IBL'&&lin(B).indexOf(cA)>=0;
+  if(bxA||bxB){const H=bxA?A:B,D=bxA?B:A,gH=bxA?gA:gB,n=gH.indexOf('BX')===0?(+gH.slice(2)||1)+1:1,gen='BX'+n;
+   o={gen,name:(raw||core(H.strain))+' ('+gen+' '+core(D.strain)+')',base:D.thc*.6+H.thc*.4+.4,sp:[-.8,.8],cbd:avg(cbdOf(H),cbdOf(D)),terps:Math.max(A.terps,B.terps)+.2,cost:40+20*n,lin:lin(H),why:'Backcross: the hybrid goes back to its parent '+core(D.strain)+' to lock in that parent\'s traits.'}}
+  else{const L=lin(A).concat(lin(B).filter(x=>lin(A).indexOf(x)<0));o={gen:'F1',name:(raw||cA+' x '+cB)+' (F1)',base:avg(A.thc,B.thc)+1,sp:[-.6,.6],cbd:avg(cbdOf(A),cbdOf(B)),terps:Math.max(A.terps,B.terps)+.3,cost:COST.F1,lin:L,why:'Two different lines make an F1 hybrid.'}}
+ }else{
+  if(!B)return{err:gA==='Base'?'Pick a second parent of a different strain to make an F1. One plant alone adds nothing new.':gA==='IBL'?'This line is already stable (IBL). Cross it with a different strain, or backcross a hybrid to it.':'For the next generation, pick a second plant of the same strain (a sibling) as the second parent. Hunt phenos from this strain\'s seeds to find one.'};
+  if(gA==='Base'||gA==='IBL')return{err:gA==='IBL'?'This line is already stable (IBL).':'Two plants of the same Base strain add nothing new. Pick a different strain to make an F1.'};
+  if(gA!==gB)return{err:'Both parents must be the same generation (you picked '+gA+' and '+gB+').'};
+  const nx={F1:'F2',F2:'F3',F3:'F4',F4:'IBL'}[gA];if(!nx)return{err:'This '+gA+' line cannot be advanced further in this lab yet.'};
+  const sp={F2:[-1.5,2],F3:[-.5,1.5],F4:[0,1.2],IBL:[.3,.7]}[nx];
+  o={gen:nx,name:(raw||cA)+' ('+nx+')',base:avg(A.thc,B.thc),sp,cbd:avg(cbdOf(A),cbdOf(B)),terps:Math.max(A.terps,B.terps)+.3,cost:COST[nx],lin:lin(A),why:gA+' x '+gB+' siblings of the same strain make '+nx+'.'}}
+ o.cap=cap;o.A=A;o.B=B;return o}
+const rd=(a,b)=>a+R()*(b-a);
+window.executeProgressiveBreeding=function(){const o=plan();if(o.err)return alert(o.err);const g=G(),cost=Math.round(o.cost*(1-(typeof perk==='function'?(perk('breed')||0):0)));
+ if(g.rd<cost)return alert(o.gen+' needs '+cost+' RP.');if(g.strains.some(s=>s.name===o.name))return alert('That strain already exists. Try another name.');
+ g.rd-=cost;const thc=r1(Math.min(o.cap,Math.max(.1,o.base+rd(o.sp[0],o.sp[1])))),cbd=r1(Math.max(.1,o.cbd)),terps=r1(Math.min(7,o.terps));
+ g.strains.unshift({name:o.name,tier:o.gen==='IBL'?'Ultra':'Elite',breeder:'Player Lab',thc,cbd,levelReq:o.gen==='IBL'?5:1,price:500+(['F1','F2','F3','F4','IBL'].indexOf(o.gen)+1||2)*150,parent:o.A.strain,lin:o.lin,gen:o.gen});
+ g.mothers.push({id:'m-'+Date.now(),name:'Keeper Pheno - '+o.name,strain:o.name,thc,cbd,terps,gen:o.gen,hp:100});g.seedVault.push({strain:o.name,packs:5});
+ addXP(150);bump('bred');const nm=Q('#custom-hybrid-name');if(nm)nm.value='';
+ if(o.gen==='IBL'){const m3=g.missions.find(m=>m.id==='m-3');if(m3&&!m3.completed){m3.completed=true;g.cash+=m3.reward;toast('🎯 Mission done: '+E(m3.title))}}
+ renderAll();saveGameSave();showModal('🧬 Breeding Milestone!','Bred <b>'+E(o.name)+'</b><br>'+o.gen+' · THC '+thc+'% · CBD '+cbd+'% · Terpenes '+terps+'%<br><span class="card-meta">'+E(o.why)+'</span>')};
+function brUI(){const sel=Q('#stabilization-gen');if(!sel)return;sel.style.display='none';const lb=sel.previousElementSibling;if(lb)lb.style.display='none';
+ const h=document.querySelector('#mod-breeding-studio h2');if(h&&!/BX/.test(h.textContent))h.textContent='🧪 Breeding Lab: F1 · F2 · F3 · F4 · IBL · Backcross';
+ const l1=document.querySelector('#breed-parent-2');if(l1&&l1.previousElementSibling&&!/second plant/i.test(l1.previousElementSibling.textContent))l1.previousElementSibling.textContent='Second parent: a different strain makes an F1 or a backcross. The same strain (a sibling) makes the next generation.';
+ let pv=Q('#br-prev');if(!pv){sel.insertAdjacentHTML('afterend','<div id="br-prev" class="card-meta" style="padding:8px;border:1px dashed var(--border-color);border-radius:8px"></div>');pv=Q('#br-prev')}
+ const o=plan();pv.innerHTML=o.err?'⚠️ '+E(o.err):'➡ <b>'+o.gen+'</b> · '+E(o.name)+'<br>THC about '+r1(Math.min(o.cap,o.base+o.sp[0]))+' to '+r1(Math.min(o.cap,o.base+o.sp[1]))+'% · '+o.cost+' RP<br>'+E(o.why)}
+/* ---------- Pheno Vault and Mother Room ---------- */
+const mcap=()=>6+Math.floor(G().level/10),VCAP=20,PCOST=2500;
+const eh=window.executePhenoHunt;window.executePhenoHunt=function(){if((G().keepers||[]).length>=VCAP)return alert('Your Pheno Vault is full ('+VCAP+'). Promote or discard a keeper first.');return eh.apply(this,arguments)};
+window.pickPheno=function(i){const p=window._ph;if(!p)return;const c=p.C[i],g=G();window._ph=null;g.keepers=g.keepers||[];
+ g.keepers.push({id:'k-'+Date.now(),name:'Keeper Pheno - '+p.s,strain:p.s,thc:r1(c.thc+(c.vig==='Vigorous'?.5:0)),cbd:c.cbd,terps:c.terps,gen:genOf(p.s)});addXP(75);closeModal();renderAll();saveGameSave();toast('🧬 Pheno saved to your Pheno Vault')};
+window.pvPromote=function(i){const g=G(),k=(g.keepers||[])[i];if(!k)return;if(g.mothers.length>=mcap())return alert('Your Mother Room is full ('+g.mothers.length+'/'+mcap()+'). Remove a mother or level up for more space.');if(g.cash<PCOST)return alert('Promoting needs $'+PCOST.toLocaleString());
+ g.cash-=PCOST;g.keepers.splice(i,1);g.mothers.push({id:'m-'+Date.now(),name:k.name,strain:k.strain,thc:k.thc,cbd:k.cbd,terps:k.terps,gen:k.gen||'Base',hp:100});renderAll();saveGameSave();toast('🌿 Moved to the Mother Room')};
+window.pvDiscardAsk=function(i){const k=(G().keepers||[])[i];if(!k)return;showModal('Discard this pheno?',E(k.name)+' ('+k.thc+'% THC) will be gone for good.<div style="display:grid;gap:6px;margin-top:10px"><button class="btn" style="background:#7f1d1d;color:#fff" onclick="pvDiscard('+i+')">Yes, discard</button><button class="btn btn-emerald" onclick="closeModal()">Keep it</button></div>')};
+window.pvDiscard=function(i){const g=G();if(g.keepers)g.keepers.splice(i,1);closeModal();renderAll();saveGameSave()};
+let sig='';
+function pvRender(){const c=Q('#mother-room-container');if(!c)return;const g=G();g.keepers=g.keepers||[];
+ let hd=Q('#mr-head');if(!hd){c.insertAdjacentHTML('beforebegin','<div id="mr-head" class="card-title" style="margin:8px 0 4px"></div>');hd=Q('#mr-head')}const t='🌿 Mother Room · '+g.mothers.length+' / '+mcap()+' mothers';if(hd.textContent!==t)hd.textContent=t;
+ const anchor=Q('#seed-inventory-container');if(!anchor)return;let b=Q('#pv-box');if(!b){anchor.insertAdjacentHTML('beforebegin','<div id="pv-box"></div>');b=Q('#pv-box')}
+ const s=JSON.stringify([g.keepers,g.mothers.length,mcap()]);if(s===sig)return;sig=s;
+ b.innerHTML='<details class="card" '+(window.__pvOpen?'open':'')+'><summary class="card-title" style="cursor:pointer">🧪 Pheno Vault · '+g.keepers.length+' / '+VCAP+'</summary><div class="card-meta">Phenos you found while hunting. Test them, then move the best into the Mother Room ($'+PCOST.toLocaleString()+' each).</div>'+
+  (g.keepers.map((k,i)=>'<div style="border-top:1px solid var(--border-color);padding:8px 0"><b>'+E(k.strain)+'</b> <span class="card-meta" style="margin:0">'+E(k.gen||'Base')+'</span><br><span class="card-meta" style="margin:0">THC '+k.thc+'% · CBD '+(k.cbd!=null?k.cbd:'0.3')+'% · Terps '+k.terps+'%</span><div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-emerald" style="margin:0" onclick="pvPromote('+i+')">🌿 To Mother Room</button><button class="btn" style="margin:0;width:auto" onclick="pvDiscardAsk('+i+')">🗑️</button></div></div>').join('')||'<div class="card-meta">Empty. Hunt phenos above and keep your favorites here.</div>')+'</details>';
+ const d=b.querySelector('details');d.addEventListener('toggle',()=>{window.__pvOpen=d.open})}
+window.addEventListener('load',()=>setTimeout(()=>{setInterval(()=>{try{brUI();pvRender()}catch(e){}},700)},800));
+})();
+
 </script>
 </body>
 </html>
