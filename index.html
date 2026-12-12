@@ -1568,7 +1568,7 @@ window.hqCup=function(){const g=gameState,m=g.mothers.find(x=>x.id===(Q('#cup-se
 window.hqPrestige=function(){const lp=Math.floor(gameState.level/2)+Math.floor(gameState.cash/2e6);
   showModal('Sell the brand?','This resets cash, level, land, grows, vault and dispensaries. You gain <b>'+lp+' Legacy</b> points.<br><button class="btn btn-rose" onclick="doPrestige()">Yes, sell and start over</button>')};
 window.doPrestige=function(){const g=gameState,lp=Math.floor(g.level/2)+Math.floor(g.cash/2e6),f=JSON.parse(INIT);
-  ['tech','staff','acq','golds','missions','mk','daily','rivals','k420','cupNext','set','stats','badges','news','auto','tutDone','tutI','legal','ops','pass','legend','lang','disc','coll','rel','brand','dispx','mkt','mapkey','mc','msn','unl','ts','cbd','x26','x40','x44','x46','x48','arena','strip','rnd','online','net'].forEach(k=>{if(g[k]!==undefined)f[k]=g[k]});
+  ['tech','staff','acq','golds','missions','mk','daily','rivals','k420','cupNext','set','stats','badges','news','auto','tutDone','tutI','legal','ops','pass','legend','lang','disc','coll','rel','brand','dispx','mkt','mapkey','mc','msn','unl','ts','cbd','x26','x40','x44','x46','x48','x49','x50','arena','strip','rnd','online','net'].forEach(k=>{if(g[k]!==undefined)f[k]=g[k]});
   f.strains=g.strains;f.breeders=g.breeders;f.breeders.forEach(b=>b.contractActive=false);
   f.legacy=(g.legacy||0)+lp;f.cash=50000+f.legacy*5000;f.ev={next:Date.now()+120000,log:[]};f.savedAt=Date.now();
   gameState=f;ensure();gameState.b2bOrders=[newOrder(),newOrder()];closeModal();chk();renderAll();saveGameSave();
@@ -1808,7 +1808,7 @@ const chain=s=>{const a=[s.name];let c=s,k=0;while(c.parent&&k++<8){const p=c.pa
 const SC={std:['Standard start','$50K and the Humboldt estate'],mid:['Midwest bootstrap','$5K and a prairie estate (15% tax)'],disp:['Inherited dispensary','$20K, a struggling dispensary, no grow house'],cash:['Seed money','$250K but no mother cuts']};
 window.scenario=function(k){showModal('Start new scenario?','This resets your empire. Research, staff, trophies and Legacy are kept.<br><button class="btn btn-rose" onclick="doScenario(\''+k+'\')">Start: '+SC[k][0]+'</button>')};
 window.doScenario=function(k){const g=gameState,f=JSON.parse(window.INIT_STATE);
-  ['tech','staff','acq','golds','missions','mk','daily','rivals','k420','cupNext','set','stats','badges','news','auto','tutDone','tutI','legal','legacy','ops','pass','legend','lang','disc','coll','rel','brand','dispx','mkt','mapkey','mc','msn','unl','ts','cbd','x26','x40','x44','x46','x48','arena','rnd','online','net'].forEach(x=>{if(g[x]!==undefined)f[x]=g[x]});
+  ['tech','staff','acq','golds','missions','mk','daily','rivals','k420','cupNext','set','stats','badges','news','auto','tutDone','tutI','legal','legacy','ops','pass','legend','lang','disc','coll','rel','brand','dispx','mkt','mapkey','mc','msn','unl','ts','cbd','x26','x40','x44','x46','x48','x49','x50','arena','rnd','online','net'].forEach(x=>{if(g[x]!==undefined)f[x]=g[x]});
   f.strains=g.strains;f.breeders=g.breeders;f.breeders.forEach(b=>b.contractActive=false);f.cash=50000+(f.legacy||0)*5000;f.ev={next:Date.now()+120000,log:[]};f.savedAt=Date.now();
   if(k==='mid'){f.cash=5000;Object.assign(f.ownedProperties[0],{name:'Prairie Estate',lat:39,lng:-98,region:'Midwest Corridor',taxRate:15});f.legal=Object.assign(f.legal||{},{'Midwest Corridor':1})}
   else if(k==='disp'){f.cash=20000;f.canopyGrows=[];f.ownedProperties=[{id:'prop-d',name:'Corner Dispensary',lat:34.05,lng:-118.24,acres:5,region:'West Coast Zone',taxRate:8,hazard:'',facility:'Dispensary',wings:[]}];f.dispensaries[0].markup=60;f.dispensaries[0].budtenderLevel=1}
@@ -2601,7 +2601,7 @@ window.shopSet=function(k,v){SH[k]=v;SH.page=1;shopCtl();window.renderSeedShop(t
 window.shopMore=function(){SH.page++;window.renderSeedShop(true)};
 window.renderSeedShop=function(force){const box=Q('#seed-shop-available');if(!box)return;if(!force&&!pageOn('genetics-catalog')&&box.children.length)return;shopCtl();
   const q=((Q('#strain-search-input')||{}).value||'').toLowerCase(),L=gameState.level;
-  let R=gameState.strains.map((s,i)=>({s,i})).filter(o=>{if(q&&!(o.s.name+' '+o.s.breeder).toLowerCase().includes(q))return false;if(SH.tier!=='all'&&o.s.tier!==SH.tier)return false;if(SH.type!=='all'&&(SH.type==='auto'?!window.isAuto(o.s):STR.typeOf(o.s)!==SH.type))return false;if(SH.br!=='all'&&o.s.breeder!==SH.br)return false;const ok=L>=o.s.levelReq;return SH.f==='all'||(SH.f==='owned'?ok&&window.__owns&&__owns(o.s):SH.f==='notowned'?ok&&!(window.__owns&&__owns(o.s)):SH.f==='unlocked'?ok:!ok)});
+  let R=gameState.strains.map((s,i)=>({s,i})).filter(o=>{if(q&&!(o.s.name+' '+o.s.breeder).toLowerCase().includes(q))return false;if(SH.tier!=='all'&&o.s.tier!==SH.tier)return false;if(SH.type!=='all'&&(SH.type==='auto'?!window.isAuto(o.s):STR.typeOf(o.s)!==SH.type))return false;if(SH.br!=='all'&&o.s.breeder!==SH.br)return false;if(window.__catOK&&!__catOK(o.s))return false;const ok=L>=o.s.levelReq;return SH.f==='all'||(SH.f==='owned'?ok&&window.__owns&&__owns(o.s):SH.f==='notowned'?ok&&!(window.__owns&&__owns(o.s)):SH.f==='unlocked'?ok:!ok)});
   const K={level:(a,b)=>a.s.levelReq-b.s.levelReq||a.s.name.localeCompare(b.s.name),name:(a,b)=>a.s.name.localeCompare(b.s.name),thc:(a,b)=>STR.thc(b.s)-STR.thc(a.s)||a.s.name.localeCompare(b.s.name),terp:(a,b)=>STR.terp(b.s)-STR.terp(a.s)||a.s.name.localeCompare(b.s.name),rarity:(a,b)=>tierOrder[b.s.tier]-tierOrder[a.s.tier]||a.s.name.localeCompare(b.s.name),type:(a,b)=>STR.typeOf(a.s).localeCompare(STR.typeOf(b.s))||a.s.name.localeCompare(b.s.name),breeder:(a,b)=>a.s.breeder.localeCompare(b.s.breeder)||a.s.name.localeCompare(b.s.name),cbd:(a,b)=>STR.cbd(b.s)-STR.cbd(a.s)||a.s.name.localeCompare(b.s.name),price:(a,b)=>a.s.price-b.s.price||a.s.name.localeCompare(b.s.name)};
   R.sort((window.__sortFn?__sortFn(K[SH.sort],SH.sort):K[SH.sort]));const tot=R.length,show=R.slice(0,SH.page*PG);
   box.innerHTML=show.map(({s,i})=>{const ok=L>=s.levelReq;return'<div class="card g-'+s.tier.toLowerCase()+'" style="'+(ok?'':'opacity:.6')+'"><div class="card-title">'+escapeHTML(s.name)+' <span class="badge-rarity rarity-'+s.tier.toLowerCase()+'">'+s.tier+'</span></div><div class="card-meta">Breeder: <b>'+escapeHTML(s.breeder)+'</b>'+STR.locTag(s.breeder)+'<br>THC '+(STR.info(s).q==='typical'?STR.info(s).lo+'–'+STR.info(s).hi:'~'+s.thc)+'%'+STR.line(s)+' | Lvl Req: '+(window.lvT?lvT(s.levelReq):s.levelReq)+'</div><button class="btn '+(ok?'btn-emerald':'')+'" data-act="seed" data-i="'+i+'" '+(ok?'':'disabled')+'>'+(ok?'Buy Pack ($'+s.price+')':'Locked ('+(window.lvT?lvT(s.levelReq):'Lvl '+s.levelReq)+')')+'</button> <button class="btn" onclick="strainInfo('+i+')">ℹ️ Details</button></div>'}).join('')||'<div class="card"><div class="card-meta">No strains match these filters.</div></div>';
@@ -4333,6 +4333,111 @@ function render(force){const b=Q('#pk2-c'),sec=Q('#mod-pack');if(!sec||!sec.clas
  '<div class="card"><div class="card-title">💾 Design slots</div><div class="card-meta">Save drafts and swap between them.</div>'+[0,1,2].map(i=>'<div class="rowx" style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--border-color);padding:6px 0"><span>'+(i+1)+'. '+(sl[i]?E(sl[i].name||'Unnamed')+' · '+find(MT,sl[i].mat)[1]:'<span class="card-meta" style="margin:0">Empty</span>')+'</span><span style="display:flex;gap:6px"><button class="btn" style="margin:0;width:auto;padding:4px 10px" onclick="pkSlotSave('+i+')">Save</button>'+(sl[i]?'<button class="btn" style="margin:0;width:auto;padding:4px 10px" onclick="pkSlotLoad('+i+')">Load</button>':'')+'</span></div>').join('')+'</div>'}
 ['pkSet','pkColor','pkCollab','pkApply'].forEach(n=>{const f=window[n];if(!f)return;window[n]=function(){const r=f.apply(this,arguments);render(true);return r}});
 window.addEventListener('load',()=>setTimeout(()=>{const sm=window.switchModule;window.switchModule=function(id){sm(id);if(id==='pack')setTimeout(()=>render(true),30)};setInterval(()=>render(false),2500)},1200));
+})();
+
+</script>
+<script>
+/* Cannapy pass 49: campaign auto-renew and channel results, plus Industry Awards (ceremonies with results lists) */
+(function(){
+const G=()=>gameState,E=escapeHTML,R=()=>Math.random();
+const F=n=>{n=Math.floor(n);const a=Math.abs(n);if(a<1e4)return n.toLocaleString();for(const[s,v]of[['T',1e12],['B',1e9],['M',1e6],['K',1e3]])if(a>=v)return(n/v).toFixed(a/v<100?2:1).replace(/\.?0+$/,'')+s;return''+n};
+const X=()=>{const g=G();g.x49=g.x49||{next:Date.now()+45*6e4,hist:[]};return g.x49};
+/* ---------- campaign auto-renew ---------- */
+window.cpAuto=function(id){const a=(G().x46||{act:[]}).act.find(z=>z.id===id);if(!a)return;a.auto=!a.auto;window.__cpLast=window.__cpLast||{};window.__cpLast[a.id]={ch:a.ch,tg:a.tg,cost:a.cost,mins:Math.round((a.end-a.start)/6e4),mult:a.mult,auto:a.auto};toast(a.auto?'🔁 Auto-renew on':'Auto-renew off');saveGameSave()};
+const CPN={social:['📱 Social burst',15000,5],infl:['🤳 Influencer push',50000,8],print:['📰 Print and radio',30000,8],event:['🎪 Pop-up event',80000,10],board:['🪧 Billboard blitz',120000,12],spons:['🏟️ Sponsorship',200000,15]};
+function renewWatch(){const g=G(),x=g.x46;if(!x)return;const live=new Set(x.act.map(a=>a.ch+'|'+a.tg));x.act.forEach(a=>{a.cfg=a.cfg||{ch:a.ch,tg:a.tg,cost:a.cost,mins:Math.round((a.end-a.start)/6e4)}});
+ (x.hist||[]).forEach(h=>{});
+ /* when an auto-renew campaign has just ended it was removed from act; the ended record carries the flag */
+ (x.pendingRenew||[]).slice().forEach(r=>{if(g.cash>=r.cost&&x.act.length<3&&!x.act.some(a=>a.ch===r.ch)){g.cash-=r.cost;const k=Math.max(1,Math.round(r.mins/CPN[r.ch][2]));x.act.push({id:'cp-'+Date.now()+Math.random(),ch:r.ch,tg:r.tg,start:Date.now(),end:Date.now()+r.mins*6e4,mult:r.mult,cost:r.cost,gain:0,viral:0,auto:true,cfg:r});toast('🔁 '+CPN[r.ch][0]+' renewed')}x.pendingRenew.splice(x.pendingRenew.indexOf(r),1)})}
+/* ---------- Industry Awards ---------- */
+const RIV=['Green Rush Co','Emerald Harbor','Highline Botanicals','Sunbelt Farms','Northern Haze','Velvet Leaf','Golden State Roots','Pacific Crest','Redwood Reserve','Coastline Cannabis','Summit Greens','Blue Lantern'];
+const CATS=[['brand','🏆 Brand of the Year'],['pack','📦 Best Packaging'],['mkt','📢 Best Marketing'],['quality','🌿 Best Flower']];
+function myScore(k){const g=G(),aw=(g.brand&&g.brand.aw)||0,pm=g.packagingMultiplier||1;
+ if(k==='brand')return aw+Math.min(30,g.level/6)+(g.x26&&g.x26.cup?(g.x26.cup.gold||0)*3:0);
+ if(k==='pack'){const pk=(g.x29&&g.x29.pk)||{};return pm*30+(pk.on?10:0)+((pk.sel&&pk.sel.collab)?6:0)+((pk.sel&&pk.sel.ex)?pk.sel.ex.length*3:0)}
+ if(k==='mkt'){const x=g.x46||{act:[],hist:[]};const tot=x.hist.reduce((a,h)=>a+h.gain,0),sp=x.hist.reduce((a,h)=>a+h.cost,0);return x.act.length*12+Math.min(40,x.hist.length*4)+(sp?Math.min(25,tot/sp*20):0)+((g.mkt&&g.mkt.ch)?Object.keys(g.mkt.ch).length*3:0)}
+ const th=Math.max(0,...g.mothers.map(m=>m.thc||0),...g.vault.filter(v=>v.category==='flower').map(v=>v.thc||0));const tp=Math.max(0,...g.mothers.map(m=>m.terps||0));return th*1.4+tp*5}
+function ceremony(){const g=G(),x=X(),res=[];
+ CATS.forEach(([k,label])=>{const me=myScore(k),field=[{n:g.company&&g.company.name||g.brand&&g.brand.name||'Your brand',s:me*(.92+R()*.16),me:1}];const pool=RIV.slice().sort(()=>R()-.5).slice(0,5);pool.forEach(n=>field.push({n,s:Math.max(8,me*(.55+R()*.75)+R()*8)}));field.sort((a,b)=>b.s-a.s);const place=field.findIndex(z=>z.me)+1;
+  const rp=place===1?Math.round(100+g.level*1.5):place===2?Math.round(60+g.level*.7):place===3?Math.round(30+g.level*.3):0,cash=place===1?g.level*60000:place===2?g.level*25000:place===3?g.level*10000:0;
+  if(rp)g.rd=(g.rd||0)+rp;if(cash)g.cash+=cash;res.push({k,label,place,field:field.map(z=>({n:z.n,s:Math.round(z.s),me:!!z.me})),rp,cash})});
+ const wins=res.filter(r=>r.place===1).length;if(g.brand&&wins)g.brand.aw=Math.min(100,(g.brand.aw||0)+wins*2);
+ x.hist.unshift({t:Date.now(),res});x.hist=x.hist.slice(0,8);x.next=Date.now()+(75+R()*45)*6e4;
+ toast('🏅 Industry Awards: '+wins+' win'+(wins===1?'':'s')+', '+res.filter(r=>r.place<=3).length+' podium finish'+(res.filter(r=>r.place<=3).length===1?'':'es')+' ›');saveGameSave();render(true)}
+window.awRun=function(){ceremony()};
+const PL=['','🥇','🥈','🥉'];
+let sig='';
+function render(force){const host=Q('#mod-branding');if(!host)return;let b=host.querySelector('.aw-host');if(!b){b=document.createElement('div');b.className='aw-host';b.style.margin='0 0 12px';host.appendChild(b)}
+ const x=X(),s=JSON.stringify([x.hist.length,Math.ceil((x.next-Date.now())/6e4),window.__awOpen]);if(!force&&s===sig)return;sig=s;
+ const mins=Math.max(0,Math.ceil((x.next-Date.now())/6e4)),last=x.hist[0];
+ b.innerHTML='<div class="card" style="border-color:#F6D98B"><div class="card-title">🏅 Industry Awards</div><div class="card-meta">Four awards are handed out at each ceremony: Brand, Packaging, Marketing and Flower. Your brand, packaging, campaigns and best strains decide your score. Next ceremony in about <b>'+mins+' min</b>.</div>'+
+  (last?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'+last.res.map(r=>'<span class="chip">'+r.label.split(' ')[0]+' '+(PL[r.place]||('#'+r.place))+'</span>').join('')+'</div>':'<div class="card-meta">No ceremony yet.</div>')+
+  x.hist.map((h,i)=>'<details'+(i===0?' open':'')+' style="border-top:1px solid var(--border-color);padding:6px 0"><summary style="cursor:pointer;font-weight:700;font-size:.88rem">'+new Date(h.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+h.res.filter(r=>r.place===1).length+' wins</summary>'+h.res.map(r=>'<div style="margin:6px 0"><b style="font-size:.85rem">'+r.label+'</b> '+(PL[r.place]||'#'+r.place)+(r.rp||r.cash?' <span class="card-meta" style="margin:0">+'+(r.rp?r.rp+' RP ':'')+(r.cash?'$'+F(r.cash):'')+'</span>':'')+'<div style="font-size:.78rem;opacity:.85">'+r.field.map((f,j)=>({f,j})).filter(o=>o.j<3||o.f.me).map(o=>(o.j+1)+'. '+(o.f.me?'<b style="color:var(--accent-emerald)">'+E(o.f.n)+'</b>':E(o.f.n))+' ('+o.f.s+')').join('<br>')+'</div></div>').join('')+'</details>').join('')+
+  '<button class="btn" style="margin-top:8px" onclick="awRun()">Enter a special ceremony now (testing)</button></div>';
+ b.querySelectorAll('details').forEach(d=>{});
+ const rb=b.querySelector('button.btn:last-child');if(rb&&!localStorage.getItem('cannapy_admin'))rb.style.display='none'}
+/* ---------- channel results card for the Marketing page ---------- */
+function insights(){const host=Q('#mk-content');if(!host)return;let b=host.querySelector('.ins-host');if(!b){b=document.createElement('div');b.className='ins-host';b.style.margin='0 0 12px';host.appendChild(b)}
+ const x=G().x46||{act:[],hist:[]},by={};x.hist.forEach(h=>{const o=by[h.ch]=by[h.ch]||{n:0,cost:0,gain:0};o.n++;o.cost+=h.cost;o.gain+=h.gain});const rows=Object.keys(by).sort((a,c)=>by[c].gain/by[c].cost-by[a].gain/by[a].cost);
+ const sg=JSON.stringify(by);if(b.dataset.s===sg)return;b.dataset.s=sg;
+ b.innerHTML='<div class="card"><div class="card-title">📈 Channel results</div>'+(rows.length?rows.map((k,i)=>'<div class="rowx" style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--border-color);padding:6px 0;font-size:.85rem"><span>'+(i===0?'⭐ ':'')+CPN[k][0]+' <span class="card-meta" style="margin:0">×'+by[k].n+'</span></span><span>$'+F(by[k].gain)+' on $'+F(by[k].cost)+' <b style="color:'+(by[k].gain>=by[k].cost?'var(--accent-emerald)':'#f87171')+'">'+Math.round(by[k].gain/by[k].cost*100)+'%</b></span></div>').join(''):'<div class="card-meta">Run a campaign in the Campaign Planner and the results by channel will show up here.</div>')+'</div>'}
+function tick(){try{renewWatch();const x=X();if(Date.now()>=x.next)ceremony();render(false);insights()}catch(e){}}
+/* hook the finish of a campaign to queue the renewal */
+window.addEventListener('load',()=>setTimeout(()=>{const g=()=>G().x46;let seen=new Set();setInterval(()=>{const x=g();if(!x)return;const ids=new Set(x.act.map(a=>a.id));seen.forEach(id=>{if(!ids.has(id)){const c=(window.__cpLast||{})[id];if(c&&c.auto){x.pendingRenew=x.pendingRenew||[];x.pendingRenew.push(c)}}});x.act.forEach(a=>{window.__cpLast=window.__cpLast||{};window.__cpLast[a.id]={ch:a.ch,tg:a.tg,cost:a.cost,mins:Math.round((a.end-a.start)/6e4),mult:a.mult,auto:a.auto}});seen=ids},1000);setInterval(tick,1500)},1500));
+/* the planner's running list gets an auto-renew button */
+const ob=new MutationObserver(()=>{document.querySelectorAll('#cp-box').forEach(box=>{if(box.dataset.ar===String((G().x46||{act:[]}).act.map(a=>a.id+(a.auto?1:0)).join()))return;box.dataset.ar=String((G().x46||{act:[]}).act.map(a=>a.id+(a.auto?1:0)).join());const acts=(G().x46||{act:[]}).act;box.querySelectorAll('div[style*="border-top"]').forEach(d=>{const t=d.querySelector('b');if(!t)return;const a=acts.find(z=>CPN[z.ch][0]===t.textContent);if(a&&!d.querySelector('.arbtn'))d.insertAdjacentHTML('beforeend','<button class="btn arbtn" style="margin:6px 0 0;width:auto;padding:4px 12px" onclick="cpAuto(\''+a.id+'\');this.textContent=this.textContent.includes(\'ON\')?\'🔁 Auto-renew: OFF\':\'🔁 Auto-renew: ON\'">🔁 Auto-renew: '+(a.auto?'ON':'OFF')+'</button>')})})});
+ob.observe(document.body,{childList:true,subtree:true});
+})();
+
+</script>
+<script>
+/* Cannapy pass 50: seed catalogs. Seeds are bought through catalogs with their own stock, prices, drops and loyalty */
+(function(){
+const G=()=>gameState,E=escapeHTML;
+const F=n=>{n=Math.round(n);const a=Math.abs(n);if(a<1e4)return n.toLocaleString();for(const[s,v]of[['T',1e12],['B',1e9],['M',1e6],['K',1e3]])if(a>=v)return(n/v).toFixed(a/v<100?2:1).replace(/\.?0+$/,'')+s;return''+n};
+const X=()=>{const g=G();g.x50=g.x50||{cat:'all',buys:{},bonus:{}};return g.x50};
+const hs=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const CATS={
+ supreme:{n:'Seed Supreme',lv:1,pm:.95,d:'Value classics. Older, proven genetics at friendly prices.',logo:'Seed Supreme'},
+ shn:{n:'SeedsHereNow',lv:5,pm:.93,d:'Budget-friendly American breeders and quick restocks.',logo:'SeedsHereNow'},
+ na:{n:'North Atlantic Seed Co.',lv:15,pm:.98,d:'Eastern US and Canadian breeders. Steady prices.',logo:'North Atlantic Seed Co.'},
+ seedsman:{n:'Seedsman',lv:25,pm:1,d:'The big global shop. A little of everything.',logo:'Seedsman'},
+ neptune:{n:'Neptune Seed Bank',lv:35,pm:1.04,d:'European specialists from Amsterdam to Barcelona.',logo:'Neptune Seed Bank'},
+ multi:{n:'Multiverse Beans',lv:60,pm:1.1,d:'Boutique West Coast drops. Elite and rare cuts.',logo:'Multiverse Beans'},
+ hso:{n:'Humboldt Seed Organization',lv:80,pm:1.08,d:'Northern California legends and farm-direct stock.',logo:'Humboldt Seed Organization'}};
+const region=b=>{const l=(window.STR&&STR.loc(b))||'';if(/Netherlands|Spain|Barcelona|Amsterdam|UK|United Kingdom|Switzerland|Czech|Europe|Italy|Germany|Portugal|Denmark/i.test(l))return'EU';if(/Canada|British Columbia|Ontario|Quebec|Alberta/i.test(l))return'CA';if(/Humboldt|Eureka|Arcata|Mendocino|Petaluma|San Francisco|Oakland/i.test(l))return'NC';if(/California|Oregon|Washington|Compton|Los Angeles|Northridge|Nevada|Portland/i.test(l))return'WC';return'US'};
+const tierOf=b=>{const x=G().breeders.find(z=>z.name===b);return x?x.tier:'Common'};
+function base(c,b){const r=region(b),h=hs(b+c),t=tierOf(b);
+ if(c==='supreme')return t==='Common'||t==='Rare'||h%4===0;
+ if(c==='shn')return r==='US'||r==='WC'||r==='NC'||(r==='CA'&&h%2===0);
+ if(c==='na')return r==='US'||r==='CA'||(r==='WC'&&h%3===0);
+ if(c==='neptune')return r==='EU'||h%7===0;
+ if(c==='multi')return r==='WC'||r==='NC'||t==='Ultra'||t==='Legendary'||(t==='Elite'&&h%2===0);
+ if(c==='hso')return r==='NC'||/Humboldt/i.test(b)||(r==='WC'&&h%2===0);return false}
+function stocks(c,b){if(c==='seedsman'){const h=hs(b+c);return h%3!==0||region(b)==='EU'||!['supreme','shn','na','neptune','multi','hso'].some(k=>base(k,b))}return base(c,b)}
+const cats=()=>Object.keys(CATS);
+window.__catOK=s=>{const c=X().cat;return c==='all'||stocks(c,s.breeder)};
+/* loyalty */
+const buys=c=>X().buys[c]||0,TIER=[[0,'Browser',0],[10,'Regular',.03],[30,'Gold',.06],[60,'Platinum',.1]];
+const tier=c=>{let t=TIER[0];TIER.forEach(z=>{if(buys(c)>=z[0])t=z});return t};
+/* weekly drops (every 30 minutes) */
+function drops(c){const slot=Math.floor(Date.now()/(30*6e4)),L=G().strains.filter(s=>stocks(c,s.breeder)&&G().level>=s.levelReq&&(s.tier!=='Legendary'));if(!L.length)return[];let h=hs(c+slot);const o=[];for(let i=0;i<2;i++){const s=L[(h+i*7919)%L.length];if(s&&!o.includes(s.name))o.push(s.name)}return o}
+const price=(base,strain)=>{const c=X().cat;if(c==='all')return base;let m=CATS[c].pm*(1-tier(c)[2]);if(drops(c).includes(strain))m*=.85;return Math.round(base*m)};
+/* the shop's Buy button shows and charges the catalog price */
+function catPrice(s){return price(s.price,s.name)}
+function fixButtons(){const box=Q('#seed-shop-available');if(!box)return;const c=X().cat,g=G();box.querySelectorAll('button[data-act="seed"]').forEach(b=>{const s=g.strains[+b.dataset.i];if(!s||b.disabled)return;const key=c+'|'+Math.floor(Date.now()/(30*6e4))+'|'+tier(c)[1];if(b.dataset.ck===key)return;b.dataset.ck=key;const p=catPrice(s);b.textContent='Buy Pack ($'+F(p)+')'+(c!=='all'&&drops(c).includes(s.name)?' ⭐':'')})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-act="seed"]');if(!b)return;const c=X().cat;if(c==='all')return;e.stopImmediatePropagation();e.preventDefault();const s=G().strains[+b.dataset.i];if(s)buySeedPack(s.name,catPrice(s),s.levelReq)},true);
+const bs=window.buySeedPack;window.buySeedPack=function(n,p,l){const g=G(),c0=g.cash,c=X().cat;const r=bs.apply(this,arguments);if(g.cash<c0&&c!=='all'){const x=X();x.buys[c]=(x.buys[c]||0)+1;if(x.buys[c]%5===0){const pk=g.seedVault.find(s=>s.strain===n);if(pk)pk.packs+=2;toast('🎁 '+CATS[c].n+' loyalty bonus: 2 free packs of '+n)}const t=tier(c);if(TIER.some(z=>z[0]===x.buys[c]&&z[0]>0))toast('⭐ '+CATS[c].n+' loyalty: '+t[1]+' ('+Math.round(t[2]*100)+'% off)');saveGameSave()}return r};
+/* catalog bar */
+window.catSet=function(c){const x=X();if(c!=='all'&&G().level<CATS[c].lv)return toast('🔒 Unlocks at level '+CATS[c].lv);x.cat=c;if(window.shopSet)shopSet('br','all');if(window.renderSeedShop)renderSeedShop(true);bar(true)};
+let sig='';
+function bar(force){const ctl=Q('#shop-ctl');if(!ctl||!ctl.parentNode)return;let b=Q('#cat-bar');if(!b){ctl.insertAdjacentHTML('beforebegin','<div id="cat-bar"></div>');b=Q('#cat-bar')}
+ const x=X(),g=G(),s=JSON.stringify([x.cat,g.level,x.buys,Math.floor(Date.now()/(30*6e4))]);if(!force&&s===sig)return;sig=s;
+ const tl=(k,n,lg,sub,lock,on)=>'<button class="pkt'+(on?' on':'')+'" style="flex:0 0 108px;text-align:center;opacity:'+(lock?.5:1)+'" onclick="catSet(\''+k+'\')">'+(lg?'<img src="'+lg+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 4px">':'<i style="font-size:1.8rem">🌱</i>')+'<b style="font-size:.72rem">'+E(n)+'</b><span>'+sub+'</span></button>';
+ let cur='';if(x.cat!=='all'){const c=CATS[x.cat],t=tier(x.cat),nx=TIER.find(z=>z[0]>buys(x.cat)),dr=drops(x.cat);cur='<div class="card-meta" style="margin:8px 0 0"><b>'+E(c.n)+'</b> · '+E(c.d)+'<br>Price x'+c.pm+' · your tier: <b>'+t[1]+'</b> ('+Math.round(t[2]*100)+'% off)'+(nx?' · '+(nx[0]-buys(x.cat))+' more orders to '+nx[1]:' · top tier')+'<br>Every 5th order gives 2 free packs. ⭐ Drops (15% off): '+(dr.map(E).join(', ')||'none right now')+'</div>'}
+ const logoOf=n=>window.LOGO?LOGO(n):null;
+ b.innerHTML='<div class="card" style="margin-bottom:8px"><div class="card-title">📚 Seed catalogs</div><div class="card-meta" style="margin:0 0 6px">Pick where to shop. Each catalog stocks different breeders, with its own prices, loyalty perks and rotating drops.</div><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">'+tl('all','All breeders',null,'direct prices',false,x.cat==='all')+cats().map(k=>tl(k,CATS[k].n,logoOf(CATS[k].logo),g.level<CATS[k].lv?'🔒 Lv '+CATS[k].lv:'x'+CATS[k].pm,g.level<CATS[k].lv,x.cat===k)).join('')+'</div>'+cur+'</div>'}
+window.addEventListener('load',()=>setTimeout(()=>{setInterval(()=>{try{bar(false);fixButtons()}catch(e){}},700);new MutationObserver(()=>{if(window.__t50)return;window.__t50=setTimeout(()=>{window.__t50=0;try{fixButtons()}catch(e){}},40)}).observe(document.body,{childList:true,subtree:true})},1000));
 })();
 
 </script>
